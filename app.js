@@ -4,19 +4,19 @@ import {
 } from './engine.js';
 import { load, save, storageMode, requestPersistence } from './storage.js';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const TZ = 'Australia/Melbourne';
 // Colours for clubs the user adds, in order. Amber and red are reserved for risk.
-const PALETTE = ['#30a46c', '#8e4ec6', '#0091a8', '#d6409f', '#6e56cf', '#3e63dd'];
+const PALETTE = ['#788c5d', '#6a9bcc', '#c4975f', '#9b8ab8', '#5e8c8a', '#b86b77']; // olive, sky, kraft, heather, teal, rose
 const ROLE_LABEL = { home: 'Home Club', core: '常去门店', third: '备用门店', other: '备用门店' };
 const ROLE_ORDER = { core: 0, third: 1, other: 2, home: 3 };
 const WEEKDAY = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 const DEFAULT_STATE = () => ({
-  version: 2,
+  version: 3,
   clubs: [
-    { id: 'murrumbeena', name: 'Murrumbeena', role: 'core', color: '#2f6fdb', archived: false },
-    { id: 'carnegie', name: 'Carnegie', role: 'home', color: '#8e8e93', archived: false },
+    { id: 'murrumbeena', name: 'Murrumbeena', role: 'core', color: '#d97757', archived: false },
+    { id: 'carnegie', name: 'Carnegie', role: 'home', color: '#b0aea5', archived: false },
   ],
   visits: [],
   settings: {},
@@ -63,12 +63,21 @@ function migrate(s) {
   if ((s.version || 1) < 2) {
     // v1 shipped Caulfield as a default club. Drop it if it was never used.
     s.clubs = s.clubs.filter((c) => !(c.id === 'caulfield' && !s.visits.some((v) => v.clubId === 'caulfield')));
-    const defaults = { murrumbeena: '#2f6fdb', carnegie: '#8e8e93', caulfield: '#30a46c' };
+    const defaults = { murrumbeena: '#2f6fdb', carnegie: '#8e8e93', caulfield: '#30a46c' }; // remapped below
     for (const c of s.clubs) {
       if (!c.color) c.color = defaults[c.id] || PALETTE.find((p) => !s.clubs.some((x) => x.color === p)) || PALETTE[0];
       if (c.role === 'other') c.role = 'third';
     }
     s.version = 2;
+  }
+  if (s.version < 3) {
+    // v1.2: move to the warm palette.
+    const map = {
+      '#2f6fdb': '#d97757', '#8e8e93': '#b0aea5', '#30a46c': '#788c5d', '#8e4ec6': '#9b8ab8',
+      '#0091a8': '#6a9bcc', '#d6409f': '#b86b77', '#6e56cf': '#9b8ab8', '#3e63dd': '#6a9bcc',
+    };
+    for (const c of s.clubs) c.color = map[(c.color || '').toLowerCase()] || c.color;
+    s.version = 3;
   }
   return s;
 }
@@ -144,9 +153,9 @@ function renderHeader() {
 }
 
 const PILL = {
-  safe: () => '✓ 安全',
-  caution: () => '! 需要关注',
-  high: () => '▲ 高风险',
+  safe: () => '安全',
+  caution: () => '需要关注',
+  high: () => '高风险',
   accumulating: (r) => `<span class="ring"><i style="width:${Math.min(100, (r.progress.days / r.progress.need) * 100)}%"></i></span>数据积累 ${r.progress.days}/${r.progress.need} 天`,
 };
 
@@ -160,7 +169,7 @@ function renderHero() {
   el.innerHTML = `
     <div class="row"><span class="label">下次去</span><span class="pill ${r.level}">${PILL[r.level](r)}</span></div>
     <div class="name">${esc(rec.clubId ? club(rec.clubId).name : '—')}</div>
-    <div class="why">${esc(rec.why)}</div>
+    <p class="why">${esc(rec.why)}</p>
     ${alert}
     <details><summary>计算依据</summary><ul>
       ${extra.map((x) => `<li>${esc(x)}</li>`).join('')}
@@ -348,7 +357,7 @@ function renderRecords() {
         <p class="num">${esc(m.contractStart)} 至 ${esc(m.contractEnd)}，${esc(m.freePeriod)}免费，之后 AUD $${Number(m.weeklyFee).toFixed(2)}/周</p>
         <p class="num">如果转到 Murrumbeena，估计要 $${m.transferFeeEstimate}/周（未确认）。保留 Carnegie 每周省约 $${(m.transferFeeEstimate - m.weeklyFee).toFixed(2)}，剩余合同期一共省约 $${Math.max(0, Math.round(remainingWeeks * (m.transferFeeEstimate - m.weeklyFee)))}。</p>
       </div></details></div>
-    <div class="foot">AF Tracker v${VERSION}</div>`;
+    <div class="foot">AF Tracker · v${VERSION}</div>`;
   document.querySelectorAll('#records details').forEach((d, i) => { if (open[i]) d.open = true; });
 }
 
