@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'af-tracker-v1.0.0';
+const VERSION = 'af-tracker-v1.0.1';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './engine.js', './storage.js',
   './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
