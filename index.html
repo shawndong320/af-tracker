@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,34 +16,41 @@
   <title>AF Tracker</title>
 </head>
 <body>
-  <header class="top">
-    <h1>AF Tracker</h1>
-    <span class="date num" id="today"></span>
-  </header>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1 id="title">今天</h1>
+        <div class="sub num" id="subtitle"></div>
+      </div>
+      <img class="mark" src="icons/icon-180.png" alt="">
+    </header>
 
-  <main>
-    <section class="tab active" id="tab-today">
-      <div id="banner"></div>
-      <div class="card risk" id="risk" role="button" aria-label="风险状态，点按展开原因"></div>
-      <div class="card rec" id="rec" aria-live="polite"></div>
-      <div class="grid" id="buttons"></div>
-      <div class="hint">点一下记录今天 · 长按预览去后的余量</div>
-      <div class="card" id="headroom"></div>
-    </section>
+    <main class="desk">
+      <section class="tab active" id="tab-today">
+        <div class="hero" id="hero" aria-live="polite"></div>
+        <div class="section-title"><span>记录这次到访</span><span>长按可预览</span></div>
+        <div class="grid" id="buttons"></div>
+        <button class="add-btn" data-action="add-club">＋ 添加门店</button>
+        <div class="section-title"><span>最近 30 天</span><span class="num" id="window-range"></span></div>
+        <div class="card" id="meters"></div>
+        <div id="backup"></div>
+      </section>
 
-    <section class="tab" id="tab-analysis">
-      <div id="analysis"></div>
-    </section>
-
-    <section class="tab" id="tab-records">
-      <div id="records"></div>
-    </section>
-  </main>
+      <section class="tab" id="tab-analysis"><div id="analysis"></div></section>
+      <section class="tab" id="tab-records"><div id="records"></div></section>
+    </main>
+  </div>
 
   <nav class="tabbar">
-    <button class="on" data-tab="today"><span class="ic">◎</span>今日</button>
-    <button data-tab="analysis"><span class="ic">▤</span>分析</button>
-    <button data-tab="records"><span class="ic">☰</span>记录</button>
+    <button class="on" data-tab="today" aria-label="今日">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg>今日
+    </button>
+    <button data-tab="analysis" aria-label="分析">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>分析
+    </button>
+    <button data-tab="records" aria-label="记录">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>记录
+    </button>
   </nav>
 
   <div class="toast" id="toast" role="status"></div>

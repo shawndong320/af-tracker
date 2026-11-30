@@ -361,10 +361,10 @@ export function recommend(visits, clubs, s, today, ctx) {
     const parts = cores.map((c) => `${c.name} ${perClub[c.id].n30} 次`).join('、');
     const afterParts = cores.filter((c) => evals[c.id]).map((c) => `${c.name} ${fmtHeadroom(evals[pick.id].after[c.id])}`).join('，');
     why = cores.length > 1
-      ? `最近 30 天 ${parts}。去 ${pick.name} 后余量：${afterParts}。`
-      : `去 ${pick.name} 后余量 ${fmtHeadroom(evals[pick.id].after[pick.id])}。`;
+      ? `最近 30 天 ${parts}。去 ${pick.name} 之后，${afterParts}。`
+      : singleWhy(evals[pick.id].after[pick.id]);
     if (cores.length > 1 && perClub[cores[0].id].n30 === perClub[cores[1].id].n30 && safeCores.length > 1) {
-      why = `最近 30 天 ${parts}，次数相同；${lastVisit && cores.some((c) => c.id === lastVisit) && lastVisit !== pick.id ? `上次去的是 ${name(lastVisit)}，这次换 ${pick.name}。` : `按 60 天记录选 ${pick.name}。`} 去后余量：${afterParts}。`;
+      why = `最近 30 天 ${parts}，次数相同；${lastVisit && cores.some((c) => c.id === lastVisit) && lastVisit !== pick.id ? `上次去的是 ${name(lastVisit)}，这次换 ${pick.name}。` : `按 60 天记录选 ${pick.name}。`}去之后，${afterParts}。`;
     }
     for (const c of cores) if (!evals[c.id].safe) notes.push(`${c.name} 暂不宜去：${evals[c.id].reasons[0]}`);
   } else {
@@ -373,22 +373,27 @@ export function recommend(visits, clubs, s, today, ctx) {
     if (thirds.length) {
       thirds.sort((a, b) => (perClub[a.id]?.n30 || 0) - (perClub[b.id]?.n30 || 0) || (perClub[a.id]?.n60 || 0) - (perClub[b.id]?.n60 || 0));
       pick = thirds[0];
-      why = `两家核心门店暂时都不宜去，去 ${pick.name} 可以拉低它们的占比。`;
+      why = `常去门店暂时都不宜去，去 ${pick.name} 可以拉低它们的占比。`;
     } else {
       pick = active.find((c) => c.id === homeId) || null;
       why = byRole('third').length
-        ? '核心门店和第三家门店暂时都不宜去，去 Home Club 对转店规则永远安全。'
-        : '两家核心门店暂时都不宜去，也还没有设置第三家门店，只能去 Home Club。可在“记录”页添加第三家门店。';
+        ? '常去门店和备用门店暂时都不宜去，去 Home Club 不受转店规则影响。'
+        : `${cores.map((c) => c.name).join('、') || '常去门店'}暂时不宜去，这次去 Home Club，不受转店规则影响。`;
     }
   }
-  if (!idx.all.length && pick) why = '还没有任何记录，从核心门店开始。之后每次记录都会重新计算。';
+  if (!idx.all.length && pick) why = '还没有任何记录，先从常去门店开始。之后每次记录都会重新计算。';
   return { clubId: pick ? pick.id : null, why, notes, evals };
+}
+
+function singleWhy(h) {
+  if (!Number.isFinite(h)) return '这家门店离 50% 线还很远，放心去。';
+  return h > 0 ? `去完这次，最近 30 天内还能再去 ${h} 次，不会触线。` : '去完这次就到线了，下次换别家。';
 }
 
 export function fmtHeadroom(h) {
   if (h < 0) return '已触线';
   if (!Number.isFinite(h)) return '充足';
-  return `再去 ${h} 次触线`;
+  return `还能去 ${h} 次`;
 }
 
 // ---------- CSV ----------
@@ -434,7 +439,7 @@ export function csvToVisits(text, clubs) {
   const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (n) => header.indexOf(n);
   if (col('date') < 0 || col('club') < 0) return { visits: [], errors: ['缺少 date 或 club 列'], unknownClubs: [] };
-  const norm = (x) => x.toLowerCase().replace(/anytime fitness/g, '').replace(/[^a-z0-9一-鿿]/g, '');
+  const norm = (x) => x.toLowerCase().replace(/anytime\s*fitness/g, '').replace(/,?\s*(vic|victoria)\s*$/, '').replace(/[^a-z0-9一-鿿]/g, '');
   const lookup = new Map(clubs.map((c) => [norm(c.name), c.id]));
   const visits = [], errors = [], unknown = new Set();
   rows.slice(1).forEach((r, i) => {
