@@ -1,8 +1,9 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'af-tracker-v1.2.0';
+const VERSION = 'af-tracker-v1.2.1';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './engine.js', './storage.js',
   './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+  './fonts/source-serif-4-latin-400-normal.woff2', './fonts/source-serif-4-latin-500-normal.woff2', './fonts/source-serif-4-latin-600-normal.woff2',
 ];
 
 self.addEventListener('install', (e) => {

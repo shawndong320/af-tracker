@@ -4,7 +4,7 @@ import {
 } from './engine.js';
 import { load, save, storageMode, requestPersistence } from './storage.js';
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const TZ = 'Australia/Melbourne';
 // Colours for clubs the user adds, in order. Amber and red are reserved for risk.
 const PALETTE = ['#788c5d', '#6a9bcc', '#c4975f', '#9b8ab8', '#5e8c8a', '#b86b77']; // olive, sky, kraft, heather, teal, rose
